@@ -2,11 +2,12 @@ import Link from "next/link";
 import { BrandMark } from "@/components/common/BrandMark";
 import { SocialLinks } from "@/components/common/SocialLinks";
 import { siteConfig } from "@/config/site";
-import { categories } from "@/data/categories";
 import { anim } from "@/lib/anim";
+import { repository } from "@/lib/content";
 import { VisitCounter } from "./VisitCounter";
 
-export function Footer() {
+export async function Footer() {
+  const categories = await repository.getCategories();
   const year = new Date().getFullYear();
   return (
     <footer className="mt-20 bg-night text-on-night">
@@ -39,6 +40,7 @@ export function Footer() {
           <ul className="mt-3 space-y-2 text-[0.95rem]">
             <li><Link href="/analysis" className="link-quiet">பகுப்பாய்வு</Link></li>
             <li><Link href="/videos" className="link-quiet">வீடியோ</Link></li>
+            <li><Link href="/archive" className="link-quiet">காப்பகம் (பழைய செய்திகள்)</Link></li>
             <li><Link href="/about" className="link-quiet">எங்களைப் பற்றி</Link></li>
             <li><Link href="/contact" className="link-quiet">தொடர்புக்கு</Link></li>
             <li><Link href="/privacy-policy" className="link-quiet">தனியுரிமைக் கொள்கை</Link></li>

@@ -13,30 +13,27 @@ export interface WeekNumber {
 
 export const weekNumbers: WeekNumber[] = [
   {
-    value: 37,
-    prefix: "₹",
-    label: "ஒரு யூனிட் மின்சாரத்துக்குத் தமிழ்நாடு இதுவரை கொடுத்த அதிகபட்ச விலை",
-    articleSlug: "tamil-nadu-power-purchase-rs-37-per-unit-row",
+    value: 6,
+    label: "புதிய தமிழ்ப் படங்களுக்கு முதல் வாரத்தில் இனி நாளொன்றுக்கு அனுமதிக்கப்படும் காட்சிகள் (முன்பு 5)",
+    articleSlug: "tamil-films-six-shows-a-day-first-week",
   },
   {
-    value: 10.89,
-    decimals: 2,
-    suffix: " லட்சம்",
-    label: "ஜனவரி–செப்டம்பர் 2026-இல் பறிமுதலான போதை மாத்திரைகள் (முந்தைய ஆண்டு: 89,435)",
-    articleSlug: "drug-seizures-surge-opposition-targets-government",
-  },
-  {
-    value: 310.2,
-    decimals: 1,
-    suffix: " மி.மீ.",
-    label: "அக்டோபர் 17 இரவு கத்திவாக்கத்தில் பெய்த மழை",
-    articleSlug: "chennai-heavy-rain-cm-vijay-reviews-monsoon-preparations",
-  },
-  {
-    value: 10.62,
-    decimals: 2,
+    value: 3,
     suffix: "%",
-    label: "செப்டம்பரில் தமிழ்நாட்டின் உணவுப் பணவீக்கம், மாநிலங்களில் அதிகம்",
-    articleSlug: "fine-rice-prices-push-tamil-nadu-inflation",
+    label: "அக்டோபரில் தமிழ்நாட்டின் ஜிஎஸ்டி வளர்ச்சி என்று திமுக முன்வைத்த எண் (ஆந்திரம்: 24%)",
+    articleSlug: "stalin-reverse-gear-gst-growth-row",
+  },
+  {
+    value: 1110,
+    prefix: "₹",
+    suffix: " கோடி",
+    label: "பெருந்துறை விழாவில் மகளிர் சுயஉதவிக் குழுக்களுக்கு வழங்கப்பட்ட வங்கிக் கடன்",
+    articleSlug: "perundurai-shg-bank-loans-rs-1110-crore",
+  },
+  {
+    value: 69,
+    suffix: "%",
+    label: "சமூகநீதிக் கணக்கெடுப்பு மூலம் சட்ட அடித்தளத்தை வலுப்படுத்த அரசு விரும்பும் இடஒதுக்கீடு",
+    articleSlug: "social-justice-survey-commission-69-percent-reservation",
   },
 ];

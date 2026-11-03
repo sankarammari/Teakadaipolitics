@@ -10,7 +10,7 @@ function Bar({ width, delay, highlight }: { width: number; delay: number; highli
     <div
       {...grow}
       style={{ ...grow.style, width: `${width}%` }}
-      className={`h-full rounded-full ${highlight ? "bg-tea" : "bg-night-soft/60"}`}
+      className={`h-full rounded-full ${highlight ? "bg-tea" : "bg-ink-soft/60"}`}
     />
   );
 }

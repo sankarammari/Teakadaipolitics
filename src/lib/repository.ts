@@ -1,14 +1,18 @@
 import type { Article, Author, Category, Video } from "@/types";
 
 /**
- * The only way pages read content. Phase 1 uses `MockContentRepository`;
- * a later `ApiContentRepository` (Django REST Framework) implements the
- * same contract, so pages and components stay unchanged.
+ * The only way pages read content. `SupabaseContentRepository` is used when
+ * the Supabase env vars are set; `MockContentRepository` (Markdown files) is
+ * the fallback. Both implement this contract, so pages stay unchanged.
  *
- * Every method returns published content only.
+ * Nothing here ever returns drafts.
  */
 export interface ContentRepository {
+  /** Current (published) articles, newest first. Feeds, categories and the homepage use these. */
   getArticles(): Promise<Article[]>;
+  /** Older articles moved to the archive, newest first. Listed only on /archive. */
+  getArchivedArticles(): Promise<Article[]>;
+  /** Published or archived, so old links keep working. */
   getArticleBySlug(slug: string): Promise<Article | null>;
   getCategories(): Promise<Category[]>;
   getCategoryBySlug(slug: string): Promise<Category | null>;

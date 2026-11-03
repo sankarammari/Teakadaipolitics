@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
-import { repository } from "@/lib/content";
+import { getAllPublicArticles, repository } from "@/lib/content";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, categories, videos] = await Promise.all([
-    repository.getArticles(),
+    getAllPublicArticles(),
     repository.getCategories(),
     repository.getVideos(),
   ]);

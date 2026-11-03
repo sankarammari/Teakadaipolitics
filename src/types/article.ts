@@ -2,7 +2,8 @@ import type { Author } from "./author";
 import type { ImageCredit } from "./image";
 
 export type ContentType = "news" | "analysis" | "opinion";
-export type PublishStatus = "draft" | "published";
+/** "archived": still public (old links work), listed only on /archive. */
+export type PublishStatus = "draft" | "published" | "archived";
 
 /** A source the article relies on. Shown in the "Sources" list under the body. */
 export interface SourceLink {

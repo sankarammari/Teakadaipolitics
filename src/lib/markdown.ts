@@ -158,3 +158,32 @@ export function estimateReadingTime(blocks: ContentBlock[]): number {
     .filter(Boolean).length;
   return Math.max(2, Math.round(words / 140));
 }
+
+/** The reverse of parseArticleBody: content blocks back to editable Markdown. */
+export function serializeArticleBody(blocks: ContentBlock[]): string {
+  const source = (s?: SourceLink) => (s ? `\n> source: ${s.label} | ${s.url}` : "");
+  return blocks
+    .map((b) => {
+      switch (b.type) {
+        case "paragraph":
+          return b.text;
+        case "heading":
+          return `${"#".repeat(b.level)} ${b.text}`;
+        case "list":
+          return b.items.map((it, i) => (b.ordered ? `${i + 1}. ${it}` : `- ${it}`)).join("\n");
+        case "quote":
+          return `> ${b.text}${b.attribution ? `\n> — ${b.attribution}` : ""}`;
+        case "fact":
+          return `> [!fact] ${b.text}${source(b.source)}`;
+        case "statement":
+          return `> [!statement] ${b.text}\n> speaker: ${b.speaker}${b.role ? `\n> role: ${b.role}` : ""}${source(b.source)}`;
+        case "chart": {
+          const { type: _type, ...data } = b;
+          return "```chart\n" + JSON.stringify(data, null, 2) + "\n```";
+        }
+        case "timeline":
+          return `${b.title ? `### ${b.title}\n\n` : ""}\`\`\`timeline\n${b.items.map((it) => `${it.date} | ${it.text}`).join("\n")}\n\`\`\``;
+      }
+    })
+    .join("\n\n");
+}

@@ -15,6 +15,10 @@ export class MockContentRepository implements ContentRepository {
     return published;
   }
 
+  async getArchivedArticles() {
+    return [];
+  }
+
   async getArticleBySlug(slug: string) {
     return published.find((a) => a.slug === slug) ?? null;
   }

@@ -43,4 +43,5 @@ export const primaryNav = [
   { label: "கொள்கை", href: "/category/government-policy" },
   { label: "பகுப்பாய்வு", href: "/analysis" },
   { label: "வீடியோ", href: "/videos" },
+  { label: "காப்பகம்", href: "/archive" },
 ] as const;

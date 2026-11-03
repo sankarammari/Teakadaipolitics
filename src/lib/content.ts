@@ -1,19 +1,35 @@
 import type { Article, ContentType, Video } from "@/types";
 import { MockContentRepository } from "./mock-repository";
 import type { ContentRepository } from "./repository";
+import { SupabaseContentRepository } from "./supabase-repository";
 
 /*
- * Swap this line for an API-backed repository in the backend phase
- * (read NEXT_PUBLIC_API_BASE_URL there, never in components).
+ * Content comes from Supabase (edited in /admin) whenever the Supabase env vars
+ * are set. Without them (e.g. a fresh clone) the site falls back to the
+ * Markdown files in content/articles so it still builds and runs.
  */
-export const repository: ContentRepository = new MockContentRepository();
+export const usingSupabase = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+
+export const repository: ContentRepository = usingSupabase ? new SupabaseContentRepository() : new MockContentRepository();
+
+/** Current and archived articles, for search, saved items, credits and the sitemap. */
+export async function getAllPublicArticles(): Promise<Article[]> {
+  const [current, archived] = await Promise.all([repository.getArticles(), repository.getArchivedArticles()]);
+  return [...current, ...archived];
+}
 
 export async function getArticlesByCategory(categoryId: string): Promise<Article[]> {
   return (await repository.getArticles()).filter((a) => a.category === categoryId);
 }
 
+/**
+ * Current pieces of these types first, then archived ones. Analysis and opinion
+ * age more slowly than news, so the analysis section never goes empty after a
+ * round of archiving.
+ */
 export async function getArticlesByType(...types: ContentType[]): Promise<Article[]> {
-  return (await repository.getArticles()).filter((a) => types.includes(a.contentType));
+  const [current, archived] = await Promise.all([repository.getArticles(), repository.getArchivedArticles()]);
+  return [...current, ...archived].filter((a) => types.includes(a.contentType));
 }
 
 export async function getTrendingArticles(limit = 5): Promise<Article[]> {

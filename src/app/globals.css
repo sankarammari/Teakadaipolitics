@@ -283,6 +283,18 @@ html[data-scrolled] .nav-mark {
   }
 }
 
+/* Admin editor preview: show content as-is, without entrance animations */
+.no-anim [data-anim],
+.no-anim [data-anim] > * {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  animation: none !important;
+}
+.no-anim [data-anim]::after {
+  transform: none !important;
+}
+
 /* Paragraph currently being read aloud */
 .reading-now {
   background: color-mix(in srgb, var(--color-tea) 14%, transparent);
@@ -301,7 +313,7 @@ html[data-scrolled] .nav-mark {
 }
 
 /* Make room for the compact wordmark on narrower desktops */
-@media (max-width: 1279px) {
+@media (max-width: 1535px) {
   html[data-scrolled] .nav-search {
     display: none;
   }

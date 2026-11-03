@@ -20,7 +20,7 @@ export function FontSizeControl() {
 
   const i = FONT_SIZES.indexOf(size);
   const btn =
-    "grid h-8 min-w-9 place-items-center px-2 font-semibold text-ink transition-colors hover:bg-paper-deep disabled:opacity-35 disabled:hover:bg-transparent";
+    "inline-flex h-8 min-w-10 items-center justify-center gap-px whitespace-nowrap px-2.5 font-semibold text-ink transition-colors hover:bg-paper-deep disabled:opacity-35 disabled:hover:bg-transparent";
 
   return (
     <div role="group" aria-label="எழுத்து அளவு" className="inline-flex items-center overflow-hidden rounded-full border border-rule bg-card">
