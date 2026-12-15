@@ -9,7 +9,7 @@ status: published
 featured: false
 publishedAt: '2026-12-06T19:00:00+05:30'
 trendingScore: 82
-coverAlt: மதுரை திருப்பரங்குன்றம் மலை
+coverAlt: மதுரை திருப்பரங்குன்றம் மலையும் பனைமரங்களும்
 tags:
   - நரேந்திர மோடி
   - திருப்பரங்குன்றம்

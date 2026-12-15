@@ -9,7 +9,7 @@ status: published
 featured: false
 publishedAt: '2026-11-27T21:00:00+05:30'
 trendingScore: 90
-coverAlt: காவல்துறை வாகனம்
+coverAlt: கள்ளக்குறிச்சி பேருந்து நிலையம்
 tags:
   - தவெக
   - கள்ளக்குறிச்சி

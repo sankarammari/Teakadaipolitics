@@ -9,7 +9,7 @@ status: published
 featured: true
 publishedAt: '2026-12-14T19:00:00+05:30'
 trendingScore: 94
-coverAlt: நாடாளுமன்றக் கட்டடம்
+coverAlt: புது தில்லியில் உள்ள நாடாளுமன்றக் கட்டடம் (சன்சத் பவன்)
 tags:
   - தொகுதி மறுவரையறை
   - தவெக

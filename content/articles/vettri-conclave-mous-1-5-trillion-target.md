@@ -9,7 +9,7 @@ status: published
 featured: false
 publishedAt: '2026-12-09T10:00:00+05:30'
 trendingScore: 66
-coverAlt: தொழிற்சாலை உற்பத்திப் பிரிவில் பணியாற்றும் தொழிலாளர்கள்
+coverAlt: சென்னை நந்தம்பாக்கம் வர்த்தக மையம்
 tags:
   - முதலீடு
   - பொருளாதாரம்

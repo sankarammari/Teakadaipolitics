@@ -9,7 +9,7 @@ status: published
 featured: false
 publishedAt: '2026-12-13T18:00:00+05:30'
 trendingScore: 88
-coverAlt: சென்னை அண்ணா அறிவாலயம்
+coverAlt: திமுக கட்சிக் கொடி
 tags:
   - திமுக
   - உதயநிதி ஸ்டாலின்

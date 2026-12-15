@@ -9,7 +9,7 @@ status: published
 featured: false
 publishedAt: '2026-11-27T19:00:00+05:30'
 trendingScore: 76
-coverAlt: வாக்குச்சாவடியில் வரிசையில் நிற்கும் வாக்காளர்கள்
+coverAlt: அம்பாசமுத்திரத்தில் மாலை நேரத் தாமிரபரணி ஆறு
 tags:
   - இடைத்தேர்தல்
   - சென்னை உயர் நீதிமன்றம்

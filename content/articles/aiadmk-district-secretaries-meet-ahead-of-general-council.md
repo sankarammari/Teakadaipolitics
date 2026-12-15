@@ -9,7 +9,7 @@ status: published
 featured: false
 publishedAt: '2026-12-15T13:00:00+05:30'
 trendingScore: 78
-coverAlt: சென்னை ராயப்பேட்டையில் உள்ள அதிமுக தலைமை அலுவலகம்
+coverAlt: அதிமுக கட்சிக் கொடி
 tags:
   - அதிமுக
   - எடப்பாடி பழனிசாமி
