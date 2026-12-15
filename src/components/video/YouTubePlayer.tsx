@@ -4,13 +4,14 @@ import { BellRing, Play } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { SocialIcon } from "@/components/common/SocialIcon";
-import { siteConfig } from "@/config/site";
 import { getYouTubeEmbedUrl, getYouTubeWatchUrl } from "@/lib/youtube";
 
 interface YouTubePlayerProps {
   videoId: string;
   title: string;
   thumbnail: string;
+  /** Channel URL for the "coming soon" panel, from site settings. */
+  youtubeChannel?: string;
 }
 
 /**
@@ -19,7 +20,7 @@ interface YouTubePlayerProps {
  * autoplay happen on page load. Videos without an id yet show a "coming soon"
  * panel that points to the channel.
  */
-export function YouTubePlayer({ videoId, title, thumbnail }: YouTubePlayerProps) {
+export function YouTubePlayer({ videoId, title, thumbnail, youtubeChannel }: YouTubePlayerProps) {
   const [active, setActive] = useState(false);
   const embedUrl = getYouTubeEmbedUrl(videoId);
   const watchUrl = getYouTubeWatchUrl(videoId);
@@ -37,9 +38,9 @@ export function YouTubePlayer({ videoId, title, thumbnail }: YouTubePlayerProps)
             <BellRing className="mx-auto size-8 text-amber" aria-hidden />
             <p className="headline mt-2 text-2xl">இந்த வீடியோ விரைவில் வெளியாகும்</p>
             <p className="mt-1 text-sm text-on-night/80">புதிய வீடியோக்கள் வந்தவுடன் தெரிந்துகொள்ள சேனலை சப்ஸ்கிரைப் செய்யுங்கள்.</p>
-            {siteConfig.social.youtube && (
+            {youtubeChannel && (
               <a
-                href={siteConfig.social.youtube}
+                href={youtubeChannel}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#ff0000] px-5 py-2 text-sm font-bold text-white transition-transform hover:scale-105"

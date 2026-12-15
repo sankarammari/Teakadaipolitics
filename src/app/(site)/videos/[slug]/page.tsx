@@ -12,6 +12,7 @@ import { anim, stagger } from "@/lib/anim";
 import { getRelatedVideos, repository } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
+import { getSiteSettings } from "@/lib/site-settings";
 import { getYouTubeWatchUrl } from "@/lib/youtube";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -58,7 +59,7 @@ export default async function VideoPage({ params }: Props) {
         </nav>
 
         <div {...anim("wipe", 150, 1200)} className="mt-6 max-w-5xl">
-          <YouTubePlayer videoId={video.youtubeVideoId} title={video.title} thumbnail={video.thumbnail} />
+          <YouTubePlayer videoId={video.youtubeVideoId} title={video.title} thumbnail={video.thumbnail} youtubeChannel={(await getSiteSettings()).social.youtube} />
           <PhotoCredit credit={video.thumbnailCredit} className="mt-2" />
         </div>
 

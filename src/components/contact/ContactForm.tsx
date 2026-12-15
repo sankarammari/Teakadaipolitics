@@ -2,11 +2,12 @@
 
 import { AlertCircle, CheckCircle2, Mail } from "lucide-react";
 import { useRef, useState } from "react";
+import { sendContactMessage } from "@/app/(site)/contact/actions";
 import { siteConfig } from "@/config/site";
 
 type Fields = { name: string; email: string; subject: string; message: string };
 type Errors = Partial<Record<keyof Fields, string>>;
-type Status = "idle" | "sending" | "sent" | "failed" | "offline";
+type Status = "idle" | "sending" | "sent" | "failed" | "offline" | "limited";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -28,22 +29,25 @@ const labels: Record<keyof Fields, string> = {
 };
 
 /**
- * Validates in the browser. Without a configured form endpoint it never
- * pretends to send: it says submission is not live and offers an email link.
+ * Validates in the browser, then sends. With Supabase configured (inbox) the
+ * message is saved for /admin/messages; otherwise an external form endpoint is
+ * used if set. With neither it never pretends to send: it offers an email link.
  */
-export function ContactForm() {
+export function ContactForm({ contactEmail, inbox = false }: { contactEmail: string; inbox?: boolean }) {
   const [values, setValues] = useState<Fields>({ name: "", email: "", subject: "", message: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
   const formRef = useRef<HTMLFormElement>(null);
   const endpoint = siteConfig.contactFormEndpoint;
+  const live = inbox || Boolean(endpoint);
+  const [website, setWebsite] = useState(""); // honeypot: people never see or fill it
 
   const set = (key: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setValues((v) => ({ ...v, [key]: e.target.value }));
     if (errors[key]) setErrors((err) => ({ ...err, [key]: undefined }));
   };
 
-  const mailto = `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(
+  const mailto = `mailto:${contactEmail}?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(
     `${values.message}\n\n${values.name}\n${values.email}`,
   )}`;
 
@@ -57,12 +61,20 @@ export function ContactForm() {
       return;
     }
 
-    if (!endpoint) {
+    if (!live) {
       setStatus("offline");
       return;
     }
 
     setStatus("sending");
+    if (inbox) {
+      const res = await sendContactMessage({ ...values, website });
+      if (res.ok) {
+        setStatus("sent");
+        setValues({ name: "", email: "", subject: "", message: "" });
+      } else setStatus(res.reason === "limited" ? "limited" : "failed");
+      return;
+    }
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -91,14 +103,20 @@ export function ContactForm() {
 
   return (
     <div>
-      {!endpoint && (
+      {!live && (
         <p className="mb-6 rounded-md bg-tea-light px-4 py-3 text-sm">
           இணையவழிச் சமர்ப்பிப்பு இன்னும் தொடங்கப்படவில்லை. படிவத்தை நிரப்பி உங்கள் செய்தியைச் சரிபார்த்து, பிறகு மின்னஞ்சல் மூலம் அனுப்பலாம்:{" "}
-          <a className="font-semibold underline" href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+          <a className="font-semibold underline" href={`mailto:${contactEmail}`}>{contactEmail}</a>.
         </p>
       )}
 
       <form ref={formRef} onSubmit={onSubmit} noValidate data-anim-children="fadeUp" className="grid gap-5">
+        <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
+          <label>
+            Website
+            <input tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
+          </label>
+        </div>
         <div className="grid gap-5 sm:grid-cols-2">
           {(["name", "email"] as const).map((key) => (
             <div key={key}>
@@ -167,7 +185,7 @@ export function ContactForm() {
             disabled={status === "sending"}
             className="rounded-full bg-night px-6 py-2.5 font-semibold text-on-night hover:bg-night/85 disabled:opacity-60"
           >
-            {status === "sending" ? "அனுப்பப்படுகிறது" : endpoint ? "செய்தியை அனுப்பு" : "செய்தியைச் சரிபார்"}
+            {status === "sending" ? "அனுப்பப்படுகிறது" : live ? "செய்தியை அனுப்பு" : "செய்தியைச் சரிபார்"}
           </button>
         </div>
       </form>
@@ -177,7 +195,7 @@ export function ContactForm() {
           <div className="rounded-md border border-rule bg-card px-4 py-4">
             <p className="font-semibold">உங்கள் செய்தி முழுமையாக உள்ளது, ஆனால் இன்னும் அனுப்பப்படவில்லை.</p>
             <p className="mt-1 text-sm text-ink-soft">
-              இணையவழிச் சமர்ப்பிப்பு இன்னும் செயல்படவில்லை. {siteConfig.contactEmail} முகவரிக்கு அனுப்ப, உங்கள் மின்னஞ்சல் செயலியில் திறந்துகொள்ளுங்கள்.
+              இணையவழிச் சமர்ப்பிப்பு இன்னும் செயல்படவில்லை. {contactEmail} முகவரிக்கு அனுப்ப, உங்கள் மின்னஞ்சல் செயலியில் திறந்துகொள்ளுங்கள்.
             </p>
             <a
               href={mailto}
@@ -192,9 +210,14 @@ export function ContactForm() {
             <CheckCircle2 className="size-5" aria-hidden /> செய்தி அனுப்பப்பட்டது. ஒவ்வொரு செய்தியையும் படிக்கிறோம்; இயன்றவரை பதில் அனுப்புவோம்.
           </p>
         )}
+        {status === "limited" && (
+          <p className="flex items-center gap-2 rounded-md bg-card px-4 py-3 font-semibold text-opinion">
+            <AlertCircle className="size-5" aria-hidden /> குறுகிய நேரத்தில் பல செய்திகள் வந்துள்ளன. ஒரு மணி நேரம் கழித்து முயலுங்கள், அல்லது {contactEmail} முகவரிக்கு மின்னஞ்சல் அனுப்புங்கள்.
+          </p>
+        )}
         {status === "failed" && (
           <p className="flex items-center gap-2 rounded-md bg-card px-4 py-3 font-semibold text-opinion">
-            <AlertCircle className="size-5" aria-hidden /> உங்கள் செய்தி அனுப்பப்படவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள், அல்லது {siteConfig.contactEmail} முகவரிக்கு மின்னஞ்சல் அனுப்புங்கள்.
+            <AlertCircle className="size-5" aria-hidden /> உங்கள் செய்தி அனுப்பப்படவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள், அல்லது {contactEmail} முகவரிக்கு மின்னஞ்சல் அனுப்புங்கள்.
           </p>
         )}
       </div>

@@ -7,10 +7,11 @@ import { NumberCards } from "@/components/common/NumberCards";
 import { SocialLinks } from "@/components/common/SocialLinks";
 import { VideoCard } from "@/components/video/VideoCard";
 import { getArticlesByCategory, getArticlesByType, getTrendingArticles, repository } from "@/lib/content";
-import { weekNumbers } from "@/data/numbers";
+import { getWeekNumbers } from "@/lib/week-numbers";
 import { anim, stagger } from "@/lib/anim";
 import { readingTimeLabel } from "@/lib/format";
 import { buildMetadata } from "@/lib/seo";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata = buildMetadata({ path: "/" });
 
@@ -96,7 +97,7 @@ export default async function HomePage() {
       {/* This week in numbers */}
       <section aria-labelledby="numbers-heading" className="container-page mt-16">
         <SectionHeader id="numbers-heading" title="இந்த வாரம் எண்களில்" description="செய்திகளுக்குப் பின்னால் உள்ள எண்கள்." />
-        <NumberCards items={weekNumbers} />
+        <NumberCards items={await getWeekNumbers()} />
       </section>
 
       {/* Latest */}
@@ -200,7 +201,7 @@ export default async function HomePage() {
             புதிய வீடியோக்கள், சுருக்கமான கருத்துகள், ஒவ்வொரு புதிய கட்டுரைக்குமான இணைப்புகள்: Teakadai Politics-ஐப் பின்தொடருங்கள்.
           </p>
           <div {...anim("fadeUp", 400)} className="relative mt-6">
-            <SocialLinks variant="panel" />
+            <SocialLinks variant="panel" social={(await getSiteSettings()).social} />
           </div>
         </div>
       </section>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Anek_Tamil, Archivo, Noto_Serif_Tamil } from "next/font/google";
 import { ScrollAnimations } from "@/components/common/ScrollAnimations";
 import { siteConfig } from "@/config/site";
+import { getSiteSettings } from "@/lib/site-settings";
 import { PREFERENCES_SCRIPT } from "@/lib/preferences";
 import { SCROLL_ANIMATION_SCRIPT } from "@/lib/scroll-animations";
 import "./globals.css";
@@ -27,13 +28,15 @@ const notoSerifTamil = Noto_Serif_Tamil({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name}: ${siteConfig.tagline}`,
+    default: `${siteConfig.name}: ${settings.tagline}`,
     template: `%s | ${siteConfig.name}`,
   },
-  description: siteConfig.description,
+  description: settings.description,
   applicationName: siteConfig.name,
   alternates: { canonical: "/" },
   openGraph: {
@@ -43,7 +46,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   robots: siteConfig.allowIndexing ? { index: true, follow: true } : { index: false, follow: true },
-};
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [

@@ -1,7 +1,7 @@
 import { DraftNotice } from "@/components/common/DraftNotice";
 import { PageIntro } from "@/components/common/PageIntro";
-import { siteConfig } from "@/config/site";
 import { buildMetadata } from "@/lib/seo";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata = buildMetadata({
   title: "தனியுரிமைக் கொள்கை (வரைவு)",
@@ -11,7 +11,8 @@ export const metadata = buildMetadata({
 
 const h2 = "headline pt-4 font-sans text-[1.5rem]";
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { contactEmail } = await getSiteSettings();
   return (
     <>
       <PageIntro title="தனியுரிமைக் கொள்கை" />
@@ -46,8 +47,8 @@ export default function PrivacyPage() {
           <h2 className={h2}>தொடர்புக்கு</h2>
           <p>
             தனியுரிமை பற்றிய கேள்விகளை{" "}
-            <a className="text-tea underline" href={`mailto:${siteConfig.contactEmail}`}>
-              {siteConfig.contactEmail}
+            <a className="text-tea underline" href={`mailto:${contactEmail}`}>
+              {contactEmail}
             </a>{" "}
             முகவரிக்கு அனுப்பலாம்.
           </p>

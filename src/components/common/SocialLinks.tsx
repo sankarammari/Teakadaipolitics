@@ -1,4 +1,4 @@
-import { siteConfig, type SocialPlatform } from "@/config/site";
+import type { SocialPlatform } from "@/config/site";
 import { SocialIcon } from "./SocialIcon";
 
 // `hover` fills the button with the platform colour (full class names so Tailwind keeps them)
@@ -20,17 +20,19 @@ const isSafeUrl = (url: string) => {
 interface SocialLinksProps {
   variant?: "row" | "panel";
   tone?: "light" | "dark";
+  /** Account URLs, from getSiteSettings(). */
+  social: Record<SocialPlatform, string>;
 }
 
 /** Links to the publication's accounts. Unconfigured accounts show a "coming soon" state. */
-export function SocialLinks({ variant = "row", tone = "light" }: SocialLinksProps) {
+export function SocialLinks({ variant = "row", tone = "light", social }: SocialLinksProps) {
   const dark = tone === "dark";
 
   if (variant === "row") {
     return (
       <ul className="flex items-center gap-2">
         {platforms.map(({ key, name, action, hover }) => {
-          const url = siteConfig.social[key];
+          const url = social[key];
           const base = `grid size-10 place-items-center rounded-full border ${dark ? "border-white/25" : "border-rule"}`;
           return (
             <li key={key}>
@@ -64,7 +66,7 @@ export function SocialLinks({ variant = "row", tone = "light" }: SocialLinksProp
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {platforms.map(({ key, name, action, hover }) => {
-        const url = siteConfig.social[key];
+        const url = social[key];
         const live = isSafeUrl(url);
         const inner = (
           <>

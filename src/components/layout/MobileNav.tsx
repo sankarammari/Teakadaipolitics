@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandMark } from "@/components/common/BrandMark";
 import { SocialLinks } from "@/components/common/SocialLinks";
+import type { SocialPlatform } from "@/config/site";
 import { HeaderSearch } from "./HeaderSearch";
 import { isActive } from "./NavLinks";
 
@@ -14,7 +15,7 @@ interface NavItem {
   href: string;
 }
 
-export function MobileNav({ items }: { items: readonly NavItem[] }) {
+export function MobileNav({ items, social }: { items: readonly NavItem[]; social: Record<SocialPlatform, string> }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -108,7 +109,7 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
               ))}
             </ul>
             <div className="mt-6">
-              <SocialLinks />
+              <SocialLinks social={social} />
             </div>
             <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-soft">
               <li><Link href="/about" className="link-quiet">எங்களைப் பற்றி</Link></li>

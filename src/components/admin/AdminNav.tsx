@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, FileText, FolderTree, LayoutDashboard, LogOut, PlaySquare } from "lucide-react";
+import { ExternalLink, FileText, FolderTree, Inbox, LayoutDashboard, LogOut, PlaySquare, Settings, Sigma } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/admin/actions";
@@ -12,6 +12,9 @@ const links = [
   { href: "/admin/articles", label: "கட்டுரைகள்", icon: FileText },
   { href: "/admin/categories", label: "பிரிவுகள்", icon: FolderTree },
   { href: "/admin/videos", label: "வீடியோக்கள்", icon: PlaySquare },
+  { href: "/admin/messages", label: "செய்திகள் (Inbox)", icon: Inbox },
+  { href: "/admin/numbers", label: "எண்கள்", icon: Sigma },
+  { href: "/admin/settings", label: "தள அமைப்புகள்", icon: Settings, adminOnly: true },
 ];
 
 export function AdminNav({ email, role }: { email: string; role: "admin" | "editor" }) {
@@ -36,7 +39,7 @@ export function AdminNav({ email, role }: { email: string; role: "admin" | "edit
         </div>
 
         <nav aria-label="Admin" className="-mx-1 flex gap-1 overflow-x-auto lg:mx-0 lg:flex-col">
-          {links.map(({ href, label, icon: Icon }) => (
+          {links.filter((l) => !("adminOnly" in l) || role === "admin").map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}

@@ -5,6 +5,7 @@ import { VideoCard } from "@/components/video/VideoCard";
 import { anim, stagger } from "@/lib/anim";
 import { repository } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata = buildMetadata({
   title: "வீடியோ",
@@ -25,7 +26,7 @@ export default async function VideosPage() {
         description="எங்கள் யூடியூப் சேனலின் உரையாடல்கள், விளக்கங்கள், நேரடி அலசல்கள்."
       >
         <div className="mt-5">
-          <SocialLinks />
+          <SocialLinks social={(await getSiteSettings()).social} />
         </div>
       </PageIntro>
 

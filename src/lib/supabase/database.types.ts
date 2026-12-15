@@ -157,6 +157,96 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          status: Database["public"]["Enums"]["message_status"]
+          subject: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          status?: Database["public"]["Enums"]["message_status"]
+          subject: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          status?: Database["public"]["Enums"]["message_status"]
+          subject?: string
+        }
+        Relationships: []
+      }
+      week_numbers: {
+        Row: {
+          article_slug: string
+          created_at: string
+          decimals: number
+          id: string
+          label: string
+          prefix: string
+          sort_order: number
+          suffix: string
+          updated_at: string
+          value: number
+        }
+        Insert: {
+          article_slug?: string
+          created_at?: string
+          decimals?: number
+          id?: string
+          label: string
+          prefix?: string
+          sort_order?: number
+          suffix?: string
+          updated_at?: string
+          value: number
+        }
+        Update: {
+          article_slug?: string
+          created_at?: string
+          decimals?: number
+          id?: string
+          label?: string
+          prefix?: string
+          sort_order?: number
+          suffix?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          id: number
+          settings: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: number
+          settings?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: number
+          settings?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       staff: {
         Row: {
           created_at: string
@@ -271,6 +361,7 @@ export type Database = {
     Enums: {
       article_status: "draft" | "published" | "archived"
       content_type: "news" | "analysis" | "opinion"
+      message_status: "new" | "read" | "archived"
       staff_role: "admin" | "editor"
     }
     CompositeTypes: {
@@ -401,6 +492,7 @@ export const Constants = {
     Enums: {
       article_status: ["draft", "published", "archived"],
       content_type: ["news", "analysis", "opinion"],
+      message_status: ["new", "read", "archived"],
       staff_role: ["admin", "editor"],
     },
   },

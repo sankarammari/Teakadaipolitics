@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { estimateReadingTime, parseArticleBody } from "@/lib/markdown";
 import type { Enums, Json } from "@/lib/supabase/database.types";
 import { createClient, getStaff } from "@/lib/supabase/server";
+import { normalizeSettings, type SiteSettings } from "@/lib/site-settings";
 import type { SourceLink } from "@/types";
 
 /*
@@ -273,6 +274,128 @@ export async function deleteVideo(id: string): Promise<ActionResult> {
     if (error) throw error;
     if (!data?.length) return { ok: false, error: "நீக்க முடியவில்லை." };
     refresh(["/admin/videos", "/videos", "/"]);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Site settings (admins only)
+// ---------------------------------------------------------------------------
+
+export async function saveSiteSettings(input: SiteSettings): Promise<ActionResult> {
+  try {
+    const staff = await requireStaff();
+    if (staff.role !== "admin") return { ok: false, error: "தள அமைப்புகளை admin மட்டுமே மாற்ற முடியும்." };
+
+    const s = normalizeSettings(input);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.contactEmail)) return { ok: false, error: "மின்னஞ்சல் முகவரி சரியில்லை." };
+    for (const [k, url] of Object.entries(s.social)) {
+      if (url && !(isUrl(url) && url.startsWith("https:"))) return { ok: false, error: `${k}: https:// இணைப்பு தேவை (அல்லது காலியாக விடுங்கள்).` };
+    }
+    const badNav = s.nav.find((n) => !(n.href.startsWith("/") || isUrl(n.href)));
+    if (badNav) return { ok: false, error: `மெனு "${badNav.label}": இணைப்பு / அல்லது https:// என்று தொடங்க வேண்டும்.` };
+    if (s.announcement.href && !(s.announcement.href.startsWith("/") || isUrl(s.announcement.href)))
+      return { ok: false, error: "அறிவிப்பு இணைப்பு / அல்லது https:// என்று தொடங்க வேண்டும்." };
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("site_settings")
+      .upsert({ id: 1, settings: s as unknown as Json, updated_by: staff.userId })
+      .select("id");
+    if (error) throw error;
+    if (!data?.length) return { ok: false, error: "சேமிக்க முடியவில்லை." };
+    refresh(["/admin/settings"]);
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof Error && /site_settings/.test(e.message) && /does not exist|schema cache/i.test(e.message))
+      return { ok: false, error: "site_settings அட்டவணை இன்னும் இல்லை: supabase/migrations/20261215090000_site_settings.sql-ஐ Supabase-ல் இயக்குங்கள்." };
+    return fail(e);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Homepage numbers ("இந்த வாரம் எண்களில்")
+// ---------------------------------------------------------------------------
+
+export interface WeekNumberInput {
+  value: number;
+  decimals: number;
+  prefix: string;
+  suffix: string;
+  label: string;
+  articleSlug: string;
+}
+
+/** Replaces the whole list in the given order. */
+export async function saveWeekNumbers(items: WeekNumberInput[]): Promise<ActionResult> {
+  try {
+    await requireStaff();
+    if (items.length > 8) return { ok: false, error: "அதிகபட்சம் 8 எண்கள்." };
+    for (const [i, n] of items.entries()) {
+      if (!Number.isFinite(n.value)) return { ok: false, error: `${i + 1}: எண் சரியில்லை.` };
+      if (!n.label.trim()) return { ok: false, error: `${i + 1}: விளக்கம் தேவை.` };
+      if (!SLUG.test(n.articleSlug.trim())) return { ok: false, error: `${i + 1}: ஒரு கட்டுரையைத் தேர்ந்தெடுங்கள்.` };
+    }
+    const rows = items.map((n, i) => ({
+      value: n.value,
+      decimals: Math.min(3, Math.max(0, Math.round(n.decimals || 0))),
+      prefix: n.prefix,
+      suffix: n.suffix,
+      label: n.label.trim(),
+      article_slug: n.articleSlug.trim(),
+      sort_order: i + 1,
+    }));
+    const supabase = await createClient();
+    const { data: old, error: readErr } = await supabase.from("week_numbers").select("id");
+    if (readErr) throw readErr;
+    if (rows.length) {
+      const { error } = await supabase.from("week_numbers").insert(rows);
+      if (error) throw error;
+    }
+    if (old?.length) {
+      const { error } = await supabase.from("week_numbers").delete().in("id", old.map((r) => r.id));
+      if (error) throw error;
+    }
+    refresh(["/admin/numbers", "/"]);
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof Error && /week_numbers/.test(e.message) && /does not exist|schema cache/i.test(e.message))
+      return { ok: false, error: "week_numbers அட்டவணை இன்னும் இல்லை: supabase/migrations/20261215091000_week_numbers.sql-ஐ Supabase-ல் இயக்குங்கள்." };
+    return fail(e);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Contact inbox
+// ---------------------------------------------------------------------------
+
+export async function setMessageStatus(id: string, status: Enums<"message_status">): Promise<ActionResult> {
+  try {
+    await requireStaff();
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("contact_messages").update({ status }).eq("id", id).select("id");
+    if (error) throw error;
+    if (!data?.length) return { ok: false, error: "செய்தி கிடைக்கவில்லை." };
+    revalidatePath("/admin/messages");
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function deleteMessage(id: string): Promise<ActionResult> {
+  try {
+    const staff = await requireStaff();
+    if (staff.role !== "admin") return { ok: false, error: "செய்திகளை admin மட்டுமே நீக்க முடியும்." };
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("contact_messages").delete().eq("id", id).select("id");
+    if (error) throw error;
+    if (!data?.length) return { ok: false, error: "நீக்க முடியவில்லை." };
+    revalidatePath("/admin/messages");
+    revalidatePath("/admin", "layout");
     return { ok: true };
   } catch (e) {
     return fail(e);

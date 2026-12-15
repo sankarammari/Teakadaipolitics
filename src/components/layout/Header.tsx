@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/common/BrandMark";
 import { SocialLinks } from "@/components/common/SocialLinks";
-import { primaryNav, siteConfig } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { anim } from "@/lib/anim";
 import { repository } from "@/lib/content";
+import { getSiteSettings } from "@/lib/site-settings";
 import type { Article } from "@/types";
 import { HeaderSearch } from "./HeaderSearch";
 import { MobileNav } from "./MobileNav";
@@ -28,10 +29,26 @@ function TickerItems({ items, copy }: { items: Article[]; copy?: boolean }) {
 }
 
 export async function Header() {
-  const latest = (await repository.getArticles()).slice(0, 6);
+  const [articles, settings] = await Promise.all([repository.getArticles(), getSiteSettings()]);
+  const latest = articles.slice(0, 6);
+  const { announcement } = settings;
 
   return (
     <header className="contents">
+      {/* Announcement bar, switched on in /admin/settings */}
+      {announcement.enabled && (
+        <div className="bg-tea text-white">
+          <p className="container-page py-2 text-center text-[0.95rem] font-semibold">
+            {announcement.href ? (
+              <Link href={announcement.href} className="underline-offset-2 hover:underline">
+                {announcement.text}
+              </Link>
+            ) : (
+              announcement.text
+            )}
+          </p>
+        </div>
+      )}
       {/* Date + scrolling latest headlines */}
       <div className="bg-night text-on-night">
         <div className="container-page flex items-center gap-4 py-2 text-[0.85rem]">
@@ -62,13 +79,13 @@ export async function Header() {
             <BrandMark size="lg" priority />
           </Link>
           <div className="hidden flex-col items-end gap-2 md:flex">
-            <p className="max-w-xs text-right text-sm leading-snug text-ink-soft">{siteConfig.tagline}</p>
-            <SocialLinks />
+            <p className="max-w-xs text-right text-sm leading-snug text-ink-soft">{settings.tagline}</p>
+            <SocialLinks social={settings.social} />
           </div>
           <div className="flex items-center gap-2 lg:hidden">
             <SavedLink />
             <ThemeToggle />
-            <MobileNav items={primaryNav} />
+            <MobileNav items={settings.nav} social={settings.social} />
           </div>
         </div>
       </div>
@@ -80,7 +97,7 @@ export async function Header() {
             <Link href="/" tabIndex={-1} aria-hidden className="nav-mark">
               <BrandMark size="sm" />
             </Link>
-            <NavLinks items={primaryNav} />
+            <NavLinks items={settings.nav} />
           </div>
           <div className="flex items-center gap-2">
             <div className="nav-search">

@@ -53,8 +53,8 @@ function CountUp({ item }: { item: WeekNumber }) {
 export function NumberCards({ items }: { items: WeekNumber[] }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map((item) => (
-        <li key={item.articleSlug}>
+      {items.map((item, i) => (
+        <li key={i}>
           <Link
             href={`/articles/${item.articleSlug}`}
             className="card-lift group flex h-full flex-col rounded-xl border border-rule bg-card p-5 hover:border-tea"

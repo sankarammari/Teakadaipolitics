@@ -4,10 +4,11 @@ import { SocialLinks } from "@/components/common/SocialLinks";
 import { siteConfig } from "@/config/site";
 import { anim } from "@/lib/anim";
 import { repository } from "@/lib/content";
+import { getSiteSettings } from "@/lib/site-settings";
 import { VisitCounter } from "./VisitCounter";
 
 export async function Footer() {
-  const categories = await repository.getCategories();
+  const [categories, settings] = await Promise.all([repository.getCategories(), getSiteSettings()]);
   const year = new Date().getFullYear();
   return (
     <footer className="mt-20 bg-night text-on-night">
@@ -16,9 +17,9 @@ export async function Footer() {
           <Link href="/" aria-label={`${siteConfig.name}, முகப்புப் பக்கம்`} className="inline-block">
             <BrandMark size="md" tone="dark" />
           </Link>
-          <p className="mt-4 max-w-xs text-sm text-on-night/75">{siteConfig.tagline}</p>
+          <p className="mt-4 max-w-xs text-sm text-on-night/75">{settings.tagline}</p>
           <div className="mt-5">
-            <SocialLinks tone="dark" />
+            <SocialLinks tone="dark" social={settings.social} />
           </div>
         </div>
 
