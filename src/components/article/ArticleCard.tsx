@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BreakingBadge } from "@/components/common/BreakingBadge";
 import { ContentTypeBadge } from "@/components/common/ContentTypeBadge";
 import { CoverImage } from "@/components/common/CoverImage";
 import { anim } from "@/lib/anim";
@@ -27,6 +28,7 @@ export function ArticleMetaLine({ article }: { article: Article }) {
 function Kicker({ article, categoryName }: { article: Article; categoryName?: string }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {article.breaking && <BreakingBadge />}
       <ContentTypeBadge type={article.contentType} />
       {categoryName && <span className="text-sm text-ink-soft">{categoryName}</span>}
       {article.featured && (

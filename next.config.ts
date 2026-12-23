@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "gtkvavuvcxbupxugeiaj.supabase.co", pathname: "/storage/v1/object/public/**" },
+      // Thumbnails of videos placed inside articles, proxied so readers' browsers don't contact YouTube
+      { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
     ],
   },
 };

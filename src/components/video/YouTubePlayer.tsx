@@ -12,6 +12,8 @@ interface YouTubePlayerProps {
   thumbnail: string;
   /** Channel URL for the "coming soon" panel, from site settings. */
   youtubeChannel?: string;
+  /** Load the thumbnail early. Off for videos further down a page. */
+  priority?: boolean;
 }
 
 /**
@@ -20,13 +22,13 @@ interface YouTubePlayerProps {
  * autoplay happen on page load. Videos without an id yet show a "coming soon"
  * panel that points to the channel.
  */
-export function YouTubePlayer({ videoId, title, thumbnail, youtubeChannel }: YouTubePlayerProps) {
+export function YouTubePlayer({ videoId, title, thumbnail, youtubeChannel, priority = true }: YouTubePlayerProps) {
   const [active, setActive] = useState(false);
   const embedUrl = getYouTubeEmbedUrl(videoId);
   const watchUrl = getYouTubeWatchUrl(videoId);
 
   const poster = (
-    <Image src={thumbnail} alt="" fill sizes="(min-width: 1024px) 70vw, 100vw" unoptimized={thumbnail.endsWith(".svg")} className="object-cover" priority />
+    <Image src={thumbnail} alt="" fill sizes="(min-width: 1024px) 70vw, 100vw" unoptimized={thumbnail.endsWith(".svg")} className="object-cover" priority={priority} />
   );
 
   if (!embedUrl) {

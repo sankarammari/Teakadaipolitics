@@ -14,6 +14,8 @@ export interface ContentRepository {
   getArchivedArticles(): Promise<Article[]>;
   /** Published or archived, so old links keep working. */
   getArticleBySlug(slug: string): Promise<Article | null>;
+  /** Ids of this week's most-viewed articles, best first. Empty when views aren't available. */
+  getTrendingIds(): Promise<string[]>;
   getCategories(): Promise<Category[]>;
   getCategoryBySlug(slug: string): Promise<Category | null>;
   getVideos(): Promise<Video[]>;

@@ -1,5 +1,6 @@
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ArticleForm } from "@/components/admin/ArticleForm";
+import { emptyArticle } from "@/lib/article-input";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "புதிய கட்டுரை" };
@@ -9,7 +10,10 @@ type Props = { searchParams: Promise<{ category?: string }> };
 export default async function NewArticlePage({ searchParams }: Props) {
   const { category = "" } = await searchParams;
   const supabase = await createClient();
-  const { data: categories } = await supabase.from("categories").select("id, name").order("sort_order");
+  const [{ data: categories }, { data: others }] = await Promise.all([
+    supabase.from("categories").select("id, name").order("sort_order"),
+    supabase.from("articles").select("id, title").in("status", ["published", "archived"]).order("published_at", { ascending: false }).limit(500),
+  ]);
   // Pre-select the category when coming from the categories page
   const categoryId = categories?.some((c) => c.id === category) ? category : "";
   const from = categoryId ? "categories" : "";
@@ -22,24 +26,8 @@ export default async function NewArticlePage({ searchParams }: Props) {
       <ArticleForm
         canDelete={false}
         categories={categories ?? []}
-        initial={{
-          slug: "",
-          title: "",
-          excerpt: "",
-          body: "",
-          contentType: "news",
-          categoryId,
-          status: "draft",
-          isFeatured: false,
-          trendingScore: 0,
-          publishedAt: null,
-          coverImage: "",
-          coverAlt: "",
-          seoTitle: "",
-          seoDescription: "",
-          sources: [],
-          tags: [],
-        }}
+        otherArticles={others ?? []}
+        initial={emptyArticle(categoryId)}
       />
     </div>
   );

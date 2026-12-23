@@ -23,6 +23,10 @@ export class MockContentRepository implements ContentRepository {
     return published.find((a) => a.slug === slug) ?? null;
   }
 
+  async getTrendingIds() {
+    return [];
+  }
+
   async getCategories() {
     return categories;
   }

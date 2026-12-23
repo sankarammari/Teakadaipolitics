@@ -1,5 +1,8 @@
 import { ExternalLink, FileCheck2, MessageSquareQuote } from "lucide-react";
+import Image from "next/image";
+import { YouTubePlayer } from "@/components/video/YouTubePlayer";
 import { anim } from "@/lib/anim";
+import { renderInline } from "@/lib/inline";
 import { ChartBlock } from "./ChartBlock";
 import { TimelineBlock } from "./TimelineBlock";
 import type { ContentBlock, SourceLink } from "@/types";
@@ -39,7 +42,7 @@ export function ArticleBody({ blocks }: { blocks: ContentBlock[] }) {
 function renderBlock(block: ContentBlock) {
   switch (block.type) {
     case "paragraph":
-      return <p>{block.text}</p>;
+      return <p>{renderInline(block.text)}</p>;
 
     case "heading":
       return block.level === 2 ? (
@@ -59,8 +62,8 @@ function renderBlock(block: ContentBlock) {
          
           className={`space-y-2 pl-6 marker:text-tea ${block.ordered ? "list-decimal" : "list-disc"}`}
         >
-          {block.items.map((item) => (
-            <li key={item}>{item}</li>
+          {block.items.map((item, i) => (
+            <li key={i}>{renderInline(item)}</li>
           ))}
         </List>
       );
@@ -82,7 +85,7 @@ function renderBlock(block: ContentBlock) {
           <p className="flex items-center gap-1.5 font-sans text-sm font-bold text-news">
             <FileCheck2 className="size-4" aria-hidden /> உறுதிசெய்யப்பட்ட தகவல்
           </p>
-          <p className="mt-1.5">{block.text}</p>
+          <p className="mt-1.5">{renderInline(block.text)}</p>
           {block.source && <Source source={block.source} />}
         </aside>
       );
@@ -107,5 +110,40 @@ function renderBlock(block: ContentBlock) {
 
     case "timeline":
       return <TimelineBlock timeline={block} />;
+
+    case "image":
+      return (
+        <figure className="py-2">
+          {/* Natural proportions: width/height only reserve a sensible space until the photo loads */}
+          <Image
+            src={block.src}
+            alt={block.alt}
+            width={1200}
+            height={800}
+            sizes="(min-width: 1024px) 40rem, 100vw"
+            className="h-auto w-full rounded-md bg-paper-deep"
+          />
+          {(block.caption || block.credit) && (
+            <figcaption className="mt-2 font-sans text-sm text-ink-soft">
+              {block.caption}
+              {block.caption && block.credit && " "}
+              {block.credit && <span className="text-xs">படம்: {block.credit}</span>}
+            </figcaption>
+          )}
+        </figure>
+      );
+
+    case "video":
+      return (
+        <figure className="py-2">
+          <YouTubePlayer
+            videoId={block.youtubeId}
+            title={block.title || "YouTube வீடியோ"}
+            thumbnail={`https://i.ytimg.com/vi/${block.youtubeId}/hqdefault.jpg`}
+            priority={false}
+          />
+          {block.title && <figcaption className="mt-2 font-sans text-sm text-ink-soft">{block.title}</figcaption>}
+        </figure>
+      );
   }
 }

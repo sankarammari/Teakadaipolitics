@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/article/ArticleBody";
+import { ArticleViewTracker } from "@/components/article/ArticleViewTracker";
+import { KeyPoints } from "@/components/article/KeyPoints";
+import { BreakingBadge } from "@/components/common/BreakingBadge";
 import { BookmarkButton } from "@/components/article/BookmarkButton";
 import { FontSizeControl } from "@/components/article/FontSizeControl";
 import { ReadAloud } from "@/components/article/ReadAloud";
@@ -15,7 +18,7 @@ import { SectionHeader } from "@/components/common/SectionHeader";
 import { ShareLinks } from "@/components/common/ShareLinks";
 import { siteConfig } from "@/config/site";
 import { anim } from "@/lib/anim";
-import { getRelatedArticles, getTrendingArticles, repository } from "@/lib/content";
+import { getRelatedArticles, getTrending, repository } from "@/lib/content";
 import { formatDate, readingTimeLabel } from "@/lib/format";
 import { absoluteUrl, articleJsonLd, breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 
@@ -32,8 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await repository.getArticleBySlug((await params).slug);
   if (!article) return {};
   return buildMetadata({
-    title: article.title,
-    description: article.excerpt,
+    title: article.seoTitle || article.title,
+    description: article.seoDescription || article.excerpt,
     path: `/articles/${article.slug}`,
     image: article.coverImage,
     type: "article",
@@ -54,12 +57,12 @@ export default async function ArticlePage({ params }: Props) {
   const article = await repository.getArticleBySlug((await params).slug);
   if (!article) notFound();
 
-  const [related, categories, trendingAll] = await Promise.all([
+  const [related, categories, trendingNow] = await Promise.all([
     getRelatedArticles(article),
     repository.getCategories(),
-    getTrendingArticles(6),
+    getTrending(6),
   ]);
-  const trending = trendingAll.filter((a) => a.id !== article.id).slice(0, 5);
+  const trending = trendingNow.articles.filter((a) => a.id !== article.id).slice(0, 5);
   const category = categories.find((c) => c.id === article.category);
   const jsonLd = articleJsonLd(article);
   const url = absoluteUrl(`/articles/${article.slug}`);
@@ -67,6 +70,7 @@ export default async function ArticlePage({ params }: Props) {
 
   return (
     <article>
+      <ArticleViewTracker slug={article.slug} />
       <div aria-hidden className="reading-progress fixed inset-x-0 top-0 z-50 h-1 bg-tea" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(article, category)) }} />
       {jsonLd && (
@@ -98,7 +102,8 @@ export default async function ArticlePage({ params }: Props) {
         )}
 
         <div className="mt-6 max-w-4xl">
-          <div {...anim("fade", 100)}>
+          <div {...anim("fade", 100)} className="flex flex-wrap items-center gap-3">
+            {article.breaking && <BreakingBadge />}
             <ContentTypeBadge type={article.contentType} />
           </div>
           <h1 {...anim("fadeUp", 200, 1000)} className="headline mt-2 text-[2.1rem] sm:text-[2.7rem] lg:text-[3.3rem]">
@@ -161,6 +166,7 @@ export default async function ArticlePage({ params }: Props) {
             )}
           </div>
 
+          <KeyPoints points={article.keyPoints} />
           <ArticleBody blocks={article.content} />
 
           {article.sources && article.sources.length > 0 && (

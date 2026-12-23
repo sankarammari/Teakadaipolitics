@@ -40,7 +40,11 @@ export type ContentBlock =
       source?: SourceLink;
     }
   /** Dated sequence of events, oldest first. */
-  | { type: "timeline"; title?: string; items: { date: string; text: string }[] };
+  | { type: "timeline"; title?: string; items: { date: string; text: string }[] }
+  /** Picture inside the article. `credit` is a plain photographer/agency line. */
+  | { type: "image"; src: string; alt: string; caption?: string; credit?: string }
+  /** YouTube video, loaded only when the reader presses play. */
+  | { type: "video"; youtubeId: string; title: string };
 
 export interface Article {
   id: string;
@@ -62,6 +66,14 @@ export interface Article {
   status: PublishStatus;
   contentType: ContentType;
   sources?: SourceLink[];
-  /** Popularity signal used for the "Bench talk" list until real analytics exist. */
+  /** Breaking-news label; the editor sets when it ends. */
+  breaking?: boolean;
+  /** "In brief" points shown above the body. */
+  keyPoints?: string[];
+  /** Article ids an editor picked for "read next"; the rest are filled automatically. */
+  relatedIds?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  /** Editor's ranking for the "Bench talk" list, used after articles ranked by real views. */
   trendingScore?: number;
 }

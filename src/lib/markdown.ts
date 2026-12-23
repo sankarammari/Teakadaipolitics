@@ -16,6 +16,8 @@ import type { ContentBlock, SourceLink } from "@/types";
  *   > source: Label | https://link (optional)
  *   ```chart   { "title": "...", "unit": "₹", "bars": [{ "label": "...", "value": 12 }] }   ```
  *   ```timeline   2026-10-03 | What happened   ```
+ *   ```image   { "src": "/images/...", "alt": "...", "caption": "...", "credit": "..." }   ```
+ *   ```video   { "youtubeId": "...", "title": "..." }   ```
  */
 
 const parseSource = (value: string): SourceLink | undefined => {
@@ -54,12 +56,11 @@ function parseQuote(lines: string[]): ContentBlock {
 }
 
 function parseFence(kind: string, raw: string, where: string): ContentBlock {
-  if (kind === "chart") {
+  if (kind === "chart" || kind === "image" || kind === "video") {
     try {
-      const data = JSON.parse(raw);
-      return { type: "chart", ...data };
+      return { ...JSON.parse(raw), type: kind };
     } catch {
-      throw new Error(`Invalid chart JSON in ${where}`);
+      throw new Error(`Invalid ${kind} JSON in ${where}`);
     }
   }
   if (kind === "timeline") {
@@ -177,9 +178,11 @@ export function serializeArticleBody(blocks: ContentBlock[]): string {
           return `> [!fact] ${b.text}${source(b.source)}`;
         case "statement":
           return `> [!statement] ${b.text}\n> speaker: ${b.speaker}${b.role ? `\n> role: ${b.role}` : ""}${source(b.source)}`;
-        case "chart": {
-          const { type: _type, ...data } = b;
-          return "```chart\n" + JSON.stringify(data, null, 2) + "\n```";
+        case "chart":
+        case "image":
+        case "video": {
+          const { type, ...data } = b;
+          return "```" + type + "\n" + JSON.stringify(data, null, 2) + "\n```";
         }
         case "timeline":
           return `${b.title ? `### ${b.title}\n\n` : ""}\`\`\`timeline\n${b.items.map((it) => `${it.date} | ${it.text}`).join("\n")}\n\`\`\``;

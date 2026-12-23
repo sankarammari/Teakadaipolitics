@@ -32,25 +32,36 @@ export async function getArticlesByType(...types: ContentType[]): Promise<Articl
   return [...current, ...archived].filter((a) => types.includes(a.contentType));
 }
 
-export async function getTrendingArticles(limit = 5): Promise<Article[]> {
-  return [...(await repository.getArticles())]
-    .sort((a, b) => (b.trendingScore ?? 0) - (a.trendingScore ?? 0))
-    .slice(0, limit);
+/**
+ * Most-viewed articles of the last 7 days, topped up by the editor's ranking.
+ * `byViews` is true only when every article listed earned its place by views,
+ * so the page never claims "most read" for an editor's pick.
+ */
+export async function getTrending(limit = 5): Promise<{ articles: Article[]; byViews: boolean }> {
+  const [all, ids] = await Promise.all([repository.getArticles(), repository.getTrendingIds()]);
+  const byId = new Map(all.map((a) => [a.id, a]));
+  const viewed = ids.map((id) => byId.get(id)).filter((a): a is Article => Boolean(a));
+  const rest = all.filter((a) => !ids.includes(a.id)).sort((a, b) => (b.trendingScore ?? 0) - (a.trendingScore ?? 0));
+  const articles = [...viewed, ...rest].slice(0, limit);
+  return { articles, byViews: articles.length > 0 && viewed.length >= articles.length };
 }
 
-/** Same category first, then shared tags, excluding the article itself. */
+/** The editor's picks first, then same category and shared tags, excluding the article itself. */
 export async function getRelatedArticles(article: Article, limit = 3): Promise<Article[]> {
   const score = (other: Article) =>
     (other.category === article.category ? 2 : 0) +
     other.tags.filter((t) => article.tags.includes(t)).length;
 
-  return (await repository.getArticles())
-    .filter((a) => a.id !== article.id)
+  const others = (await getAllPublicArticles()).filter((a) => a.id !== article.id);
+  const picked = (article.relatedIds ?? []).map((id) => others.find((a) => a.id === id)).filter((a): a is Article => Boolean(a));
+
+  const automatic = others
+    .filter((a) => a.status === "published" && !picked.includes(a))
     .map((a) => ({ a, s: score(a) }))
     .filter(({ s }) => s > 0)
     .sort((x, y) => y.s - x.s)
-    .slice(0, limit)
     .map(({ a }) => a);
+  return [...picked, ...automatic].slice(0, limit);
 }
 
 export async function getRelatedVideos(video: Video, limit = 3): Promise<Video[]> {

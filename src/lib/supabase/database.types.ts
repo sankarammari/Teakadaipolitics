@@ -44,9 +44,52 @@ export type Database = {
           },
         ]
       }
+      article_revisions: {
+        Row: {
+          article_id: string
+          created_at: string
+          id: string
+          saved_at: string
+          snapshot: Json
+        }
+        Insert: {
+          article_id?: string
+          created_at?: string
+          id?: string
+          saved_at?: string
+          snapshot?: Json
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          id?: string
+          saved_at?: string
+          snapshot?: Json
+        }
+        Relationships: []
+      }
+      article_views: {
+        Row: {
+          article_id: string
+          day: string
+          views: number
+        }
+        Insert: {
+          article_id?: string
+          day?: string
+          views?: number
+        }
+        Update: {
+          article_id?: string
+          day?: string
+          views?: number
+        }
+        Relationships: []
+      }
       articles: {
         Row: {
           author_id: string | null
+          breaking_until: string | null
           category_id: string
           content: Json
           content_type: Database["public"]["Enums"]["content_type"]
@@ -57,8 +100,10 @@ export type Database = {
           excerpt: string
           id: string
           is_featured: boolean
+          key_points: Json
           published_at: string | null
           reading_time: number | null
+          related_ids: string[]
           seo_description: string | null
           seo_title: string | null
           slug: string
@@ -70,6 +115,7 @@ export type Database = {
         }
         Insert: {
           author_id?: string | null
+          breaking_until?: string | null
           category_id: string
           content?: Json
           content_type?: Database["public"]["Enums"]["content_type"]
@@ -80,8 +126,10 @@ export type Database = {
           excerpt?: string
           id?: string
           is_featured?: boolean
+          key_points?: Json
           published_at?: string | null
           reading_time?: number | null
+          related_ids?: string[]
           seo_description?: string | null
           seo_title?: string | null
           slug: string
@@ -93,6 +141,7 @@ export type Database = {
         }
         Update: {
           author_id?: string | null
+          breaking_until?: string | null
           category_id?: string
           content?: Json
           content_type?: Database["public"]["Enums"]["content_type"]
@@ -103,8 +152,10 @@ export type Database = {
           excerpt?: string
           id?: string
           is_featured?: boolean
+          key_points?: Json
           published_at?: string | null
           reading_time?: number | null
+          related_ids?: string[]
           seo_description?: string | null
           seo_title?: string | null
           slug?: string
@@ -356,7 +407,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      article_view_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: { article_id: string; last_7_days: number; total: number }[]
+      }
+      record_article_view: { Args: { p_slug: string }; Returns: undefined }
+      trending_article_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: { article_id: string }[]
+      }
     }
     Enums: {
       article_status: "draft" | "published" | "archived"

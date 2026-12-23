@@ -23,7 +23,7 @@ function client() {
 
 const credit = (value: unknown): ImageCredit | undefined => {
   const c = value as Partial<ImageCredit> | null;
-  return c?.author && c.license && c.sourceUrl ? { author: c.author, license: c.license, sourceUrl: c.sourceUrl } : undefined;
+  return c?.author ? { author: c.author, license: c.license ?? "", sourceUrl: c.sourceUrl ?? "" } : undefined;
 };
 
 const fail = (what: string, error: { message: string }): never => {
@@ -63,8 +63,20 @@ const loadPublicArticles = cache(async (): Promise<Article[]> => {
     contentType: a.content_type,
     sources: (a.sources ?? []) as unknown as SourceLink[],
     trendingScore: a.trending_score,
+    breaking: Boolean(a.breaking_until && Date.parse(a.breaking_until) > Date.now()),
+    // ?? []: these columns are missing until the article_tools migration has run
+    keyPoints: (a.key_points ?? []) as unknown as string[],
+    relatedIds: a.related_ids ?? [],
+    seoTitle: a.seo_title ?? undefined,
+    seoDescription: a.seo_description ?? undefined,
     };
   });
+});
+
+// Views are a nicety: if they can't be read the editor's ranking is used instead
+const loadTrendingIds = cache(async (): Promise<string[]> => {
+  const { data, error } = await client().rpc("trending_article_ids");
+  return error ? [] : (data ?? []).map((r) => r.article_id);
 });
 
 const loadCategories = cache(async (): Promise<Category[]> => {
@@ -109,6 +121,10 @@ export class SupabaseContentRepository implements ContentRepository {
 
   async getArticleBySlug(slug: string) {
     return (await loadPublicArticles()).find((a) => a.slug === slug) ?? null;
+  }
+
+  getTrendingIds() {
+    return loadTrendingIds();
   }
 
   getCategories() {

@@ -1,6 +1,7 @@
 const styles = {
   published: { label: "வெளியானது", cls: "bg-analysis/15 text-analysis" },
   draft: { label: "வரைவு", cls: "bg-tea/15 text-tea" },
+  scheduled: { label: "திட்டமிட்டது", cls: "bg-news/15 text-news" },
   archived: { label: "காப்பகம்", cls: "bg-ink-soft/15 text-ink-soft" },
 } as const;
 

@@ -122,6 +122,17 @@ The articles in `content/articles/` are original Tamil summaries of Tamil Nadu p
 each linking the reports it is based on. Quotes are translated and attributed. Check facts against the linked sources when
 editing, and keep new stories sourced the same way. The videos are planned topics until they are uploaded to YouTube.
 
+## Writing and managing articles in /admin
+
+- **Editor**: the body is a list of blocks (paragraph, picture, YouTube video, quote, chart…) saved as typed JSON.
+  `src/lib/blocks.ts` checks every block in the browser and again on the server. Pasting a whole story splits it into paragraphs.
+- **Auto-save** keeps a copy in the editor's own browser (localStorage) and offers it back; it does not write to the database.
+- **Version history**: a database trigger keeps the last 30 versions of each article. Restoring fills the form; saving applies it.
+- **Views**: `record_article_view()` adds one view per article per browser session. "பெஞ்சு பேச்சு" ranks by the last 7 days of
+  views, then by the editor's score.
+- These need `supabase/migrations/20261223090000_article_tools.sql`. Until it has run, the site and basic saving still work,
+  but the breaking label, key points, chosen related articles, versions and views do not.
+
 ## Reader features
 
 - **Dark mode**: follows the device setting; the header toggle overrides it. Colours are tokens in `globals.css`

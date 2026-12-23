@@ -1,6 +1,6 @@
-import { FilePlus2, Search, Star } from "lucide-react";
+import { FilePlus2, Search } from "lucide-react";
 import Link from "next/link";
-import { StatusBadge } from "@/components/admin/StatusBadge";
+import { ArticleTable } from "@/components/admin/ArticleTable";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,10 +13,10 @@ const STATUSES = [
   { value: "archived", label: "காப்பகம்" },
 ] as const;
 
-type Props = { searchParams: Promise<{ q?: string; status?: string; category?: string }> };
+type Props = { searchParams: Promise<{ q?: string; status?: string; category?: string; sort?: string }> };
 
 export default async function AdminArticles({ searchParams }: Props) {
-  const { q = "", status = "", category = "" } = await searchParams;
+  const { q = "", status = "", category = "", sort = "" } = await searchParams;
   const supabase = await createClient();
   const { data: categories } = await supabase.from("categories").select("id, name").order("sort_order");
 
@@ -28,7 +28,23 @@ export default async function AdminArticles({ searchParams }: Props) {
   if (status === "published" || status === "draft" || status === "archived") query = query.eq("status", status);
   if (categories?.some((c) => c.id === category)) query = query.eq("category_id", category);
   if (q.trim()) query = query.ilike("title", `%${q.trim().replace(/[%_]/g, "")}%`);
-  const { data: articles, error } = await query;
+  // Views fail quietly: the counts are missing until the article_tools migration has run
+  const [{ data: articles, error }, { data: totals }] = await Promise.all([query, supabase.rpc("article_view_totals")]);
+  const views = new Map((totals ?? []).map((t) => [t.article_id, t]));
+  const now = Date.now();
+  const rows = (articles ?? []).map((a) => ({
+    id: a.id,
+    title: a.title,
+    slug: a.slug,
+    status: a.status === "published" && a.published_at && Date.parse(a.published_at) > now ? ("scheduled" as const) : a.status,
+    isFeatured: a.is_featured,
+    category: a.categories?.name ?? "",
+    published: a.published_at ? formatDate(a.published_at) : "—",
+    updated: formatDate(a.updated_at),
+    views: totals ? (views.get(a.id)?.total ?? 0) : null,
+    weekViews: views.get(a.id)?.last_7_days ?? 0,
+  }));
+  if (sort === "views") rows.sort((a, b) => b.weekViews - a.weekViews || (b.views ?? 0) - (a.views ?? 0));
 
   return (
     <div className="max-w-6xl">
@@ -58,44 +74,17 @@ export default async function AdminArticles({ searchParams }: Props) {
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
+        <label htmlFor="sort" className="sr-only">வரிசை</label>
+        <select id="sort" name="sort" defaultValue={sort} className="rounded-lg border border-rule bg-card px-3 py-2">
+          <option value="">சமீபத்தில் மாற்றியவை</option>
+          <option value="views">இந்த வாரம் அதிகம் படித்தவை</option>
+        </select>
         <button className="rounded-full border-2 border-ink px-4 py-1.5 font-semibold hover:bg-night hover:text-on-night">தேடு</button>
       </form>
 
       {error && <p className="mt-4 text-opinion">ஏற்ற முடியவில்லை: {error.message}</p>}
 
-      <div className="mt-5 overflow-x-auto rounded-xl border border-rule bg-card">
-        <table className="w-full min-w-[42rem] text-left text-sm">
-          <thead className="border-b border-rule text-ink-soft">
-            <tr>
-              <th className="px-4 py-3 font-semibold">தலைப்பு</th>
-              <th className="px-4 py-3 font-semibold">பிரிவு</th>
-              <th className="px-4 py-3 font-semibold">நிலை</th>
-              <th className="px-4 py-3 font-semibold">வெளியீடு</th>
-              <th className="px-4 py-3 font-semibold">மாற்றியது</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-rule">
-            {(articles ?? []).map((a) => (
-              <tr key={a.id} className="hover:bg-paper-deep/60">
-                <td className="max-w-md px-4 py-3">
-                  <Link href={`/admin/articles/${a.id}`} className="font-semibold hover:text-tea hover:underline">
-                    {a.is_featured && <Star className="mr-1 inline size-3.5 fill-tea text-tea" aria-label="சிறப்பு" />}
-                    {a.title}
-                  </Link>
-                  <span className="block truncate text-xs text-ink-soft">/{a.slug}</span>
-                </td>
-                <td className="px-4 py-3 text-ink-soft">{a.categories?.name}</td>
-                <td className="px-4 py-3"><StatusBadge status={a.status} /></td>
-                <td className="whitespace-nowrap px-4 py-3 text-ink-soft">{a.published_at ? formatDate(a.published_at) : "—"}</td>
-                <td className="whitespace-nowrap px-4 py-3 text-ink-soft">{formatDate(a.updated_at)}</td>
-              </tr>
-            ))}
-            {!articles?.length && (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-ink-soft">கட்டுரைகள் இல்லை.</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <ArticleTable rows={rows} />
     </div>
   );
 }

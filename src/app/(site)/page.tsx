@@ -6,7 +6,7 @@ import { SectionHeader } from "@/components/common/SectionHeader";
 import { NumberCards } from "@/components/common/NumberCards";
 import { SocialLinks } from "@/components/common/SocialLinks";
 import { VideoCard } from "@/components/video/VideoCard";
-import { getArticlesByCategory, getArticlesByType, getTrendingArticles, repository } from "@/lib/content";
+import { getArticlesByCategory, getArticlesByType, getTrending, repository } from "@/lib/content";
 import { getWeekNumbers } from "@/lib/week-numbers";
 import { anim, stagger } from "@/lib/anim";
 import { readingTimeLabel } from "@/lib/format";
@@ -16,15 +16,16 @@ import { getSiteSettings } from "@/lib/site-settings";
 export const metadata = buildMetadata({ path: "/" });
 
 export default async function HomePage() {
-  const [articles, categories, videos, trending, analysis, currentAffairs] = await Promise.all([
+  const [articles, categories, videos, trendingNow, analysis, currentAffairs] = await Promise.all([
     repository.getArticles(),
     repository.getCategories(),
     repository.getVideos(),
-    getTrendingArticles(5),
+    getTrending(5),
     getArticlesByType("analysis", "opinion"),
     getArticlesByCategory("current-affairs"),
   ]);
 
+  const trending = trendingNow.articles;
   const names = new Map(categories.map((c) => [c.id, c.name]));
   // Each article appears in only one homepage section
   const shown = new Set<string>();
@@ -34,7 +35,7 @@ export default async function HomePage() {
     return picked;
   };
 
-  const [lead] = take([...articles.filter((a) => a.featured), ...articles], 1);
+  const [lead] = take([...articles.filter((a) => a.breaking), ...articles.filter((a) => a.featured), ...articles], 1);
   const currentAffairsTop = take(currentAffairs, 4);
   const [leadAnalysis] = take([...analysis.filter((a) => a.featured), ...analysis], 1);
   const moreAnalysis = take(analysis, 4);
@@ -64,7 +65,7 @@ export default async function HomePage() {
               <h2 id="bench-talk" className="headline text-[1.9rem]">
                 பெஞ்சு பேச்சு
               </h2>
-              <p className="text-sm text-ink-soft">இந்த வாரம் வாசகர்கள் அதிகம் பேசுபவை</p>
+              <p className="text-sm text-ink-soft">{trendingNow.byViews ? "இந்த வாரம் வாசகர்கள் அதிகம் படித்தவை" : "இந்த வாரம் கவனிக்க வேண்டியவை"}</p>
             </div>
             <ol className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               {trending.map((a, i) => (

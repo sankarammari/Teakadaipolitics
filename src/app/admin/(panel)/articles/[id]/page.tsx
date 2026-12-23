@@ -1,9 +1,8 @@
 import { notFound } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ArticleForm } from "@/components/admin/ArticleForm";
-import { serializeArticleBody } from "@/lib/markdown";
+import { rowToInput } from "@/lib/article-input";
 import { createClient, getStaff } from "@/lib/supabase/server";
-import type { ContentBlock, SourceLink } from "@/types";
 
 export const metadata = { title: "கட்டுரையைத் திருத்து" };
 
@@ -17,9 +16,10 @@ export default async function EditArticlePage({ params, searchParams }: Props) {
   if (!UUID.test(id)) notFound();
 
   const supabase = await createClient();
-  const [{ data: article }, { data: categories }, { staff }] = await Promise.all([
+  const [{ data: article }, { data: categories }, { data: others }, { staff }] = await Promise.all([
     supabase.from("articles").select("*, article_tags(tags(name))").eq("id", id).maybeSingle(),
     supabase.from("categories").select("id, name").order("sort_order"),
+    supabase.from("articles").select("id, title").in("status", ["published", "archived"]).neq("id", id).order("published_at", { ascending: false }).limit(500),
     getStaff(),
   ]);
   if (!article) notFound();
@@ -37,25 +37,8 @@ export default async function EditArticlePage({ params, searchParams }: Props) {
       <ArticleForm
         canDelete={staff?.role === "admin"}
         categories={categories ?? []}
-        initial={{
-          id: article.id,
-          slug: article.slug,
-          title: article.title,
-          excerpt: article.excerpt,
-          body: serializeArticleBody((article.content ?? []) as unknown as ContentBlock[]),
-          contentType: article.content_type,
-          categoryId: article.category_id,
-          status: article.status,
-          isFeatured: article.is_featured,
-          trendingScore: article.trending_score,
-          publishedAt: article.published_at,
-          coverImage: article.cover_image ?? "",
-          coverAlt: article.cover_alt,
-          seoTitle: article.seo_title ?? "",
-          seoDescription: article.seo_description ?? "",
-          sources: (article.sources ?? []) as unknown as SourceLink[],
-          tags: (article.article_tags ?? []).map((t) => t.tags?.name).filter((n): n is string => Boolean(n)),
-        }}
+        otherArticles={others ?? []}
+        initial={rowToInput(article, (article.article_tags ?? []).map((t) => t.tags?.name).filter((n): n is string => Boolean(n)))}
       />
     </div>
   );
